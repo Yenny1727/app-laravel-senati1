@@ -12,7 +12,7 @@ class Categoria extends Model
     protected $table = 'categorias';
     protected $primaryKey = 'id';
     protected $fillable = [
-        'nombre:categoria',
+        'nombre_categoria',
         'descripcion',
         'estado',
 

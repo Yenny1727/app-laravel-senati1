@@ -3,22 +3,20 @@ import AppLayout from '@/layouts/AppLayout.vue';
 import { dashboard } from '@/routes';
 import { type BreadcrumbItem } from '@/types';
 import { Head } from '@inertiajs/vue3';
-import PlaceholderPattern from '../components/PlaceholderPattern.vue';
 import axios from 'axios';
+import { Pencil, Plus, Save, SquareX, Trash2 } from 'lucide-vue-next';
+import Swal from 'sweetalert2';
 import { onMounted, ref } from 'vue';
-import { Pencil, Plus, Save, SquarePlus, SquareX, Trash2 } from 'lucide-vue-next';
 
 const categorias = ref([]);
 const miNombre = ref('');
 const mostrarModal = ref(false);
 
 //Formulario
-const formulario = ref(
-    {
-        nombre_categoria : '',
-        descripcion : '',
-    }
-);
+const formulario = ref({
+    nombre_categoria: '',
+    descripcion: '',
+});
 
 const breadcrumbs: BreadcrumbItem[] = [
     {
@@ -48,10 +46,62 @@ const cerrarModal = () => {
     mostrarModal.value = false;
 };
 
-const enviarFormulario = () => {
+const enviarFormulario = async () => {
     console.log('Yenny Cortez');
     console.log(formulario.value);
+
+    const respuesta = await axios.post('/categorias-data', formulario.value);
+    if (respuesta.data.success) {
+        3;
+        Swal.fire({
+            title: 'Recurso creado',
+            text: 'Categoria creado',
+            icon: 'success',
+        });
+        mostrarModal.value = false;
+        listarCategoria();
+    } else {
+        Swal.fire({
+            title: 'Error al crear',
+            text: 'categoria no creada',
+            icon: 'error',
+        });
+    }
+
+    console.log(respuesta);
 };
+
+const eliminarCategoria = async (id: number) => {
+    const respuesta = await axios.delete(`/categorias-data/${id}`);
+    console.log(respuesta);
+    if (respuesta.data.success) {
+        Swal.fire({
+            title: 'Recurso eliminado!',
+            text: 'Categoria eliminado!',
+            icon: 'success',
+        });
+    }
+
+    listarCategoria();
+};
+
+const confirmacion = (id: number) => {
+    Swal.fire({
+        title: 'Estas seguro?',
+        text: 'esta accion no se puede revertir!',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#3085d6',
+        cancelButtonColor: '#d33',
+        confirmButtonText: 'Si, eliminar!',
+        cancelButtonText: 'cancelar',
+    }).then((result) => {
+        if (result.isConfirmed) {
+            eliminarCategoria(id);
+        }
+    });
+};
+
 onMounted(listarCategoria);
 </script>
 <template>
@@ -72,8 +122,6 @@ onMounted(listarCategoria);
                         href="#"
                         @click="abrirModal"
                     >
-                       
-
                         <span
                             class="absolute -start-full transition-all group-hover:start-4"
                         >
@@ -153,6 +201,7 @@ onMounted(listarCategoria);
                                         <a
                                             class="inline-block rounded-sm border border-current px-8 py-3 text-sm font-medium text-fuchsia-300 transition hover:scale-110 hover:shadow-xl"
                                             href="#"
+                                            @click="confirmacion(item.id)"
                                         >
                                             <Trash2 />
                                         </a>
@@ -176,7 +225,7 @@ onMounted(listarCategoria);
                     >
                         <h2
                             id="modalTitle"
-                            class="text-xl font-bold text-gray-900 sm:text-2xl dark:text-white" 
+                            class="text-xl font-bold text-gray-900 sm:text-2xl dark:text-white"
                         >
                             Registro Categoria😊
                         </h2>
@@ -184,41 +233,55 @@ onMounted(listarCategoria);
                         <form class="mt-4" @submit.prevent="enviarFormulario">
                             <div class="mb-3">
                                 <label for="nombre_categoria">
-                            <span class="text-sm font-medium text-gray-700 dark:text-gray-200"> Nombre </span>
-                            <input type="text" id="nombre_categoria" v-model="formulario.nombre_categoria" class="p-2 mt-0.5 w-full rounded border-gray-300 shadow-sm sm:text-sm dark:border-gray-600 dark:bg-gray-900 dark:text-white">
-                             </label>
+                                    <span
+                                        class="text-sm font-medium text-gray-700 dark:text-gray-200"
+                                    >
+                                        Nombre
+                                    </span>
+                                    <input
+                                        type="text"
+                                        id="nombre_categoria"
+                                        v-model="formulario.nombre_categoria"
+                                        class="mt-0.5 w-full rounded border-gray-300 p-2 shadow-sm sm:text-sm dark:border-gray-600 dark:bg-gray-900 dark:text-white"
+                                    />
+                                </label>
                             </div>
-                           
+
                             <div class="mb-3">
                                 <label for="descripcion">
-                            <span class="text-sm font-medium text-gray-700 dark:text-gray-200"> Descripcion </span>
-                            <input type="text" id="descripcion" v-model="formulario.descripcion" class="p-2 mt-0.5 w-full rounded border-gray-300 shadow-sm sm:text-sm dark:border-gray-600 dark:bg-gray-900 dark:text-white">
-                             </label>
+                                    <span
+                                        class="text-sm font-medium text-gray-700 dark:text-gray-200"
+                                    >
+                                        Descripcion
+                                    </span>
+                                    <input
+                                        type="text"
+                                        id="descripcion"
+                                        v-model="formulario.descripcion"
+                                        class="mt-0.5 w-full rounded border-gray-300 p-2 shadow-sm sm:text-sm dark:border-gray-600 dark:bg-gray-900 dark:text-white"
+                                    />
+                                </label>
                             </div>
 
-                        <footer class="mt-6 flex justify-end gap-2">
-                            <button
-                                type="button"
-                                class="flex justify-center items-center gap-2 rounded bg-gray-100 px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700"
-                                @click="cerrarModal"
-                            >
-                               <SquareX /> Cancel
-                            </button>
+                            <footer class="mt-6 flex justify-end gap-2">
+                                <button
+                                    type="button"
+                                    class="flex items-center justify-center gap-2 rounded bg-gray-100 px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700"
+                                    @click="cerrarModal"
+                                >
+                                    <SquareX /> Cancel
+                                </button>
 
-                            <button
-                                type="submit"
-                                class="flex justify-center items-center gap-2 rounded bg-blue-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700"
-                            >
-                                <Save /> Guardar
-                            </button>
-                        </footer>
-                            
+                                <button
+                                    type="submit"
+                                    class="flex items-center justify-center gap-2 rounded bg-blue-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700"
+                                >
+                                    <Save /> Guardar
+                                </button>
+                            </footer>
                         </form>
-
                     </div>
                 </div>
-
-              
             </div>
         </div>
     </AppLayout>

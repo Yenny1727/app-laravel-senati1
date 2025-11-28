@@ -41,9 +41,7 @@ Route::get('contador', function () {
 //inertiajs
 
 Route::get('categoria', function () {
-
   return Inertia::render('Categoria');
-
 })->middleware(['auth', 'verified'])->name('categoria');
 
 
@@ -51,9 +49,9 @@ Route::get('categoria', function () {
 
 
 Route::get('categorias-data',[CategoriaController::class, 'listarCategoria']);
-
-
-
+Route::post('categorias-data',[CategoriaController::class, 'agregarCategoria']);
+Route::put('categorias-data/{id_categoria}',[CategoriaController::class, 'editarCategoria']);
+Route::delete('categorias-data/{id_categoria}',[CategoriaController::class, 'eliminarCategoria']);
 
 
 
